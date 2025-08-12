@@ -1,5 +1,5 @@
 import React from 'react'
-import { Routes, Route, Navigate, Link, useLocation, useNavigate  } from 'react-router-dom'
+import { Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Drivers from './pages/Drivers'
@@ -7,21 +7,21 @@ import RoutesPage from './pages/Routes'
 import Orders from './pages/Orders'
 import { useAuth } from './hooks/useAuth'
 import SimulationForm from "./pages/SimulationForm"
- 
 
-export default function App(){
+
+export default function App() {
   const { user, logout } = useAuth()
   const location = useLocation()
-  const navigate = useNavigate() 
+  const navigate = useNavigate()
 
   const noLayoutPages = ['/login']
   const isNoLayout = noLayoutPages.includes(location.pathname)
 
-     const handleLogout = () => {
-        logout()
-        navigate('/login')
-     }
-    
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
+
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -33,8 +33,7 @@ export default function App(){
               {user ? (
                 <>
                   <Link to="/dashboard">Dashboard</Link>
-                  <Link to="/simulation">Simulation</Link>
-                  <Link to="/management/drivers">Drivers</Link>
+                  <Link to="/simulation">Simulation</Link><Link to="/management/drivers">Drivers</Link>
                   <Link to="/management/routes">Routes</Link>
                   <Link to="/management/orders">Orders</Link>
                   <button onClick={handleLogout} className="ml-2 text-red-500">Logout</button>
@@ -51,20 +50,23 @@ export default function App(){
         <Routes>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/dashboard" element={<Protected><Dashboard/></Protected>} />
-          <Route path="/management/drivers" element={<Protected><Drivers/></Protected>} />
-          <Route path="/management/routes" element={<Protected><RoutesPage/></Protected>} />
-          <Route path="/management/orders" element={<Protected><Orders/></Protected>} />
-          <Route path="/simulation" element={<Protected><SimulationForm/></Protected>} />
-
+          <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />   <Route path="/management/drivers" element={<Protected><Drivers /></Protected>} />
+          <Route path="/management/routes" element={<Protected><RoutesPage /></Protected>} />
+          <Route path="/management/orders" element={<Protected><Orders /></Protected>} />
+          <Route path="/simulation" element={<Protected><SimulationForm /></Protected>} />
         </Routes>
       </main>
     </div>
   )
 }
 
-function Protected({children}){
-  const { user } = useAuth()
-  if (!user) return <Navigate to="/login" />
+function Protected({ children }) {
+  const { user, isLoading } = useAuth()
+  if (isLoading) {
+    return <div>Loading...</div>
+  }
+  if (!user) {
+    return <Navigate to="/login" />
+  }
   return children
 }
